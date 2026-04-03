@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Aura | Premium QR Generator</title>
+    <meta name="description" content="Official UI for generating scannable UPI QR codes with VPA and Mobile support.">
+    
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            background-image: 
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, rgba(52, 211, 153, 0.05) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04);
+            transition: all 0.4s ease;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        input {
+            width: 100%;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 0.85rem 1.1rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .toggle-group {
+            display: flex;
+            background: #f1f5f9;
+            padding: 0.3rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0.6rem;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-generate {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 1.1rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .btn-generate:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.4);
+        }
+
+        /* QR Sticker Styles */
+        .qr-container {
+            margin-top: 2.5rem;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .payment-sticker {
+            background: #ffffff;
+            border: 2px solid #e1e1e1;
+            border-radius: 20px;
+            padding: 1.5rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sticker-header {
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .upi-logo { height: 20px; margin-bottom: 5px; }
+
+        #qrcode {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .qr-details {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .sticker-footer {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0.8;
+        }
+        
+        .partner-logo { height: 18px; }
+
+        .btn-action {
+            margin-top: 1.5rem;
+            width: 100%;
+            background: #f1f5f9;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .input-error {
+            color: var(--error);
+            font-size: 0.7rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h1>UPI Aura</h1>
+            <p class="subtitle">Quick & Premium Payment QR</p>
+
+            <form id="generatorForm">
+                <div class="form-group">
+                    <label for="name">Payee Name</label>
+                    <input type="text" id="name" placeholder="e.g. John Doe" required minlength="3" maxlength="20">
+                </div>
+
+                <div class="form-group">
+                    <label>Transfer Type</label>
+                    <div class="toggle-group">
+                        <button type="button" class="toggle-btn active" data-type="vpa">UPI VPA</button>
+                        <button type="button" class="toggle-btn" data-type="mobile">Mobile</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="payee-label">UPI ID (VPA)</label>
+                    <input type="text" id="payeeId" placeholder="e.g. name@bank" required>
+                    <span class="input-error" id="payee-error">Invalid Format</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" placeholder="₹ 0.00" required min="1" step="0.01">
+                </div>
+
+                <button type="submit" class="btn-generate">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    Generate QR
+                </button>
+            </form>
+
+            <div class="qr-container" id="qrResult">
+                <div class="payment-sticker">
+                    <div class="sticker-header">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo.png" class="upi-logo" alt="UPI">
+                        <div style="font-size: 0.7rem; font-weight: 700; color: #64748b; letter-spacing: 0.1em; text-transform: uppercase;">Scan to Pay</div>
+                    </div>
+                    
+                    <div id="qrcode"></div>
+                    
+                    <div class="qr-details" id="summary"></div>
+
+                    <div class="sticker-footer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo.png" class="partner-logo">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/BHIM_Logo.png" class="partner-logo">
+                    </div>
+                </div>
+                
+                <button type="button" class="btn-action" id="downloadBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y1="3"/></svg>
+                    Download Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('generatorForm');
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+            const payeeLabel = document.getElementById('payee-label');
+            const payeeInput = document.getElementById('payeeId');
+            const qrcodeDiv = document.getElementById('qrcode');
+            const summaryDiv = document.getElementById('summary');
+            const qrResult = document.getElementById('qrResult');
+            
+            let activeType = 'vpa';
+
+            toggleBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    toggleBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeType = btn.dataset.type;
+                    if (activeType === 'vpa') {
+                        payeeLabel.textContent = 'UPI ID (VPA)';
+                        payeeInput.placeholder = 'e.g. name@bank';
+                    } else {
+                        payeeLabel.textContent = 'Mobile Number';
+                        payeeInput.placeholder = 'e.g. 9876543210';
+                    }
+                });
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name').value.trim();
+                const id = payeeInput.value.trim();
+                const amount = document.getElementById('amount').value.trim();
+                
+                let targetId = id;
+                if (activeType === 'mobile') {
+                    if (!/^[1-9][0-9]{9}$/.test(id)) return alert('Invalid Mobile Number');
+                    targetId = `${id}@upi`;
+                } else if (!id.includes('@')) {
+                    return alert('Invalid UPI ID');
+                }
+
+                const upiUrl = `upi://pay?pa=${encodeURIComponent(targetId)}&pn=${encodeURIComponent(name)}&am=${encodeURIComponent(amount)}&cu=INR`;
+                
+                qrcodeDiv.innerHTML = '';
+                new QRCode(qrcodeDiv, { text: upiUrl, width: 220, height: 220, colorDark: "#000000" });
+                
+                summaryDiv.innerHTML = `<p style="margin-bottom:4px">Paying: <strong>${name}</strong></p><p style="font-size:1.2rem;font-weight:800;color:#10b981">₹${parseFloat(amount).toFixed(2)}</p>`;
+                qrResult.style.display = 'flex';
+            });
+
+            document.getElementById('downloadBtn').addEventListener('click', () => {
+                const canvas = qrcodeDiv.querySelector('canvas');
+                const link = document.createElement('a');
+                link.download = 'upi-payment-qr.png';
+                link.href = canvas ? canvas.toDataURL() : qrcodeDiv.querySelector('img').src;
+                link.click();
+            });
+
+            document.getElementById('name').addEventListener('input', (e) => {
+                e.target.value = e.target.value.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            });
+        });
+    </script>
+</body>
+</html>
